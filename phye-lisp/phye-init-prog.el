@@ -158,6 +158,23 @@ Emoji can break Emacs buffer rendering in terminal frames."
          "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src")
         (yaml "https://github.com/ikatyang/tree-sitter-yaml")))
 
+(defun phye/treesit-grammar-init ()
+  "Install every tree-sitter grammar listed in `treesit-language-source-alist'.
+Grammars already available are skipped.  Failures (missing cc, no network,
+etc.) are logged to *Messages* but do not abort the batch."
+  (interactive)
+  (dolist (entry treesit-language-source-alist)
+    (let ((lang (car entry)))
+      (unless (treesit-language-available-p lang)
+        (message "Installing tree-sitter grammar: %s" lang)
+        (condition-case err
+            (treesit-install-language-grammar lang)
+          (error (message "Failed to install %s: %S" lang err)))))))
+
+;; Install missing grammars once Emacs has been idle for 15 s, so startup is
+;; not blocked on cloning and compiling tree-sitter sources.
+(run-with-idle-timer 15 nil #'phye/treesit-grammar-init)
+
 ;; Register go-ts-mode in hs-special-modes-alist, which only has go-mode by default
 ;; (with-eval-after-load 'hideshow
 ;;   (add-to-list 'hs-special-modes-alist
