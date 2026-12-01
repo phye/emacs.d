@@ -26,7 +26,6 @@
 
 (defun phye/shell-mode-hook ()
   "Phye's shell mode hook."
-  (treesit-fold-mode)
   (eglot-ensure))
 
 (add-hook 'bash-ts-mode-hook 'phye/shell-mode-hook 0)
@@ -196,7 +195,6 @@ Emoji can break Emacs buffer rendering in terminal frames."
   (customize-set-variable 'python-interpreter "~/.pyvenv/bin/python")
   (pyvenv-activate "~/.pyvenv")
   (setq tab-width 4)
-  (treesit-fold-mode t)
   (eglot-ensure))
 
 (add-hook 'python-mode-hook 'phye/python-mode-hook 0)
@@ -368,6 +366,7 @@ concurrent reviews in other projects are isolated."
 (add-to-list 'auto-mode-alist '("\\.ts\\'" . typescript-ts-mode))
 (add-to-list 'major-mode-remap-alist '(sh-mode . bash-ts-mode))
 (add-to-list 'major-mode-remap-alist '(typescript-mode . typescript-ts-mode))
+(add-to-list 'major-mode-remap-alist '(python-mode . python-ts-mode))
 
 (with-eval-after-load 'evil-matchit
   (evilmi-load-plugin-rules '(bash-ts-mode) '(sh))

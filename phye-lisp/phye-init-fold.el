@@ -20,6 +20,17 @@
  treesit-fold-indicators
  :vc (:url "https://github.com/emacs-tree-sitter/treesit-fold" :rev newest))
 
+;; Enable treesit-fold-mode in tree-sitter major modes that have fold ranges
+;; defined in `treesit-fold-range-alist'.  The minor mode self-disables when
+;; no tree-sitter parser is active in the buffer, so registering the hook
+;; even without the grammar installed is a safe no-op.
+(dolist (hook '(yaml-ts-mode-hook
+                bash-ts-mode-hook
+                go-ts-mode-hook
+                python-ts-mode-hook
+                json-ts-mode-hook))
+  (add-hook hook #'treesit-fold-mode))
+
 (defun phye/treesit-fold--child-of-types (node types)
   "Return the first direct child of NODE whose type is in TYPES."
   (seq-find (lambda (c) (member (treesit-node-type c) types))

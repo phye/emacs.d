@@ -19,6 +19,8 @@
  :config
  (add-to-list 'auto-mode-alist '("\\.json\\'" . json-mode))
  (add-hook 'json-mode-hook #'hs-minor-mode))
+
+(add-to-list 'major-mode-remap-alist '(json-mode . json-ts-mode))
 ;; }}
 
 (defun cb/pretty-print-yaml-json (beg end)
@@ -48,13 +50,8 @@
  :mode (".yaml$")
  :hook (yaml-mode . display-line-numbers-mode))
 
-;; Prefer the tree-sitter YAML mode when the grammar is available, so
-;; treesit-fold (and `treesit-fold-close-same-level') drive YAML folding.
-(when (and (fboundp 'treesit-language-available-p)
-           (treesit-language-available-p 'yaml))
-  (add-to-list 'major-mode-remap-alist '(yaml-mode . yaml-ts-mode))
-  (add-hook 'yaml-ts-mode-hook #'display-line-numbers-mode)
-  (add-hook 'yaml-ts-mode-hook #'treesit-fold-mode))
+(add-to-list 'major-mode-remap-alist '(yaml-mode . yaml-ts-mode))
+(add-hook 'yaml-ts-mode-hook #'display-line-numbers-mode)
 ;; }}
 
 ;; {{ protobuf
