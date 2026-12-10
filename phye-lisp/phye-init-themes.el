@@ -158,6 +158,7 @@
    kaolin-breeze
    kaolin-mono-light
    kaolin-valley-light
+   mindre
    modus-operandi-tritanopia
    occidental
    professional
@@ -569,12 +570,11 @@ With \\[universal-argument], also update the weekday default for the outgoing mo
 
 (use-package mindre-theme
     :ensure t
+    :defer t
     :vc (:url "https://github.com/erikbackman/mindre-theme" :rev newest)
     :custom
     (mindre-use-more-bold nil)
-    (mindre-use-faded-lisp-parens t)
-    :config
-    (load-theme 'mindre t))
+    (mindre-use-faded-lisp-parens t))
 
 (provide 'phye-init-themes)
 ;;; phye-init-themes.el ends here
