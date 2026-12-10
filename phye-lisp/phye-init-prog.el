@@ -233,6 +233,53 @@ etc.) are logged to *Messages* but do not abort the batch."
                (not (bound-and-true-p inline-review-mode)))
       (inline-review-mode 1))))
 
+(defvar phye/lsp-servers
+  '(("bash" "bash-language-server"
+     ("npm" "install" "-g" "bash-language-server"))
+    ("yaml" "yaml-language-server"
+     ("npm" "install" "-g" "yaml-language-server"))
+    ("go" "gopls"
+     ("go" "install" "golang.org/x/tools/gopls@latest"))
+    ("python" "pylsp"
+     ("pip3" "install" "python-lsp-server[all]"))
+    ("json" "vscode-json-language-server"
+     ("npm" "install" "-g" "vscode-langservers-extracted"))
+    ("protobuf" "protobuf-lsp"
+     ("go" "install" "github.com/lasorda/protobuf-language-server@latest")))
+  "Language servers installed by `phye/lsp-server-init'.
+Each entry is (LABEL EXECUTABLE INSTALL-ARGS).  EXECUTABLE is checked with
+`executable-find' and skipped when already on `exec-path'.  INSTALL-ARGS is
+a command line run with `process-file'.")
+
+(defun phye/lsp-server-init ()
+  "Install the eglot language servers listed in `phye/lsp-servers'.
+Servers already on `exec-path' are skipped.  The python server goes into
+~/.pyvenv (where `phye/python-mode-hook' activates) when that venv has a
+pip3.  Failures (missing toolchain, no network, etc.) are logged to
+*Messages* but do not abort the batch."
+  (interactive)
+  (dolist (entry phye/lsp-servers)
+    (let* ((label (nth 0 entry))
+           (exe (nth 1 entry))
+           (args (copy-sequence (nth 2 entry))))
+      (if (executable-find exe)
+          (message "Skip %s LSP: %s already installed" label exe)
+        (when (equal (car args) "pip3")
+          (let ((pip (expand-file-name "~/.pyvenv/bin/pip3")))
+            (when (file-executable-p pip)
+              (setcar args pip))))
+        (message "Installing %s LSP: %S" label args)
+        (condition-case err
+            (let ((code (apply #'process-file (car args) nil nil nil (cdr args))))
+              (unless (zerop code)
+                (message "Failed to install %s LSP: %s exited %d" label (car args) code)))
+          (error (message "Failed to install %s LSP: %S" label err)))))))
+
+;; Poll after 30 s of idle time so startup is not blocked on npm/go/pip fetches.
+(defvar phye/lsp-server-init-timer
+  (run-with-idle-timer 30 nil #'phye/lsp-server-init)
+  "Timer installing missing LSP servers once Emacs has been idle 30 s.")
+
 (defun phye/inline-review-start (url &optional dir)
   "Start inline-review for URL and open overview once setup completes.
 DIR, or when nil the dispatched project's root (from
