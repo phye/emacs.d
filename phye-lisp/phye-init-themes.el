@@ -124,8 +124,11 @@
 
 (customize-set-variable
  'my-favorite-light-color-themes
- '(apropospriate-light
+ '(adwaita
+   apropospriate-light
+   dichromacy
    doom-ayu-light
+   doom-acario-light
    doom-bluloco-light
    doom-feather-light
    doom-homage-white
@@ -133,9 +136,11 @@
    doom-oksolar-light
    doom-one-light
    doom-opera-light
+   doom-winter-is-coming-light
    doric-cherry
    doric-coral
    doric-earth
+   doric-jade
    doric-light
    doric-marble
    doric-wind
